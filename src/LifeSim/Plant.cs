@@ -13,10 +13,6 @@ public class Plant : Organism
     {
     }
 
-    public override char Glyph => '♣';
-
-    public override System.ConsoleColor? Color => System.ConsoleColor.Green;
-
     public override void Tick()
     {
         base.Tick();
