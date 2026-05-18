@@ -17,10 +17,6 @@ public class Herbivore : Animal
 
     protected override int InitialEnergy => 30;
 
-    protected override char SelfGlyph => 'h';
-
-    public override System.ConsoleColor? Color => System.ConsoleColor.Yellow;
-
     protected override Organism? FindPrey() => World.FindNearest<Plant>(Pos, Vision);
 
     protected override Animal MakeChild(Point2 p) => new Herbivore(World, p);

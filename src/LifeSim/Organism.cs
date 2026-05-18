@@ -19,18 +19,6 @@ public abstract class Organism
 
     public int Age { get; private set; }
 
-    public abstract char Glyph { get; }
-
-    public virtual ConsoleColor? Color => null;
-
-    public void ApplyColor()
-    {
-        if (Color.HasValue)
-        {
-            Console.ForegroundColor = Color.Value;
-        }
-    }
-
     public Gender Gender { get; }
 
     public virtual void Tick() => Age++;

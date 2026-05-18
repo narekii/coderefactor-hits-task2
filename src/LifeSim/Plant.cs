@@ -13,14 +13,15 @@ public class Plant : Organism
     {
     }
 
-    public override char Glyph => '♣';
-
-    public override System.ConsoleColor? Color => System.ConsoleColor.Green;
-
     public override void Tick()
     {
         base.Tick();
+        TrySpread();
+        CheckDeath();
+    }
 
+    private void TrySpread()
+    {
         if (Age >= MatureAge && Rand.Chance(SpreadChance))
         {
             var spots = World.EmptyNeighbors8(Pos).ToList();
@@ -29,7 +30,10 @@ public class Plant : Organism
                 World.Add(new Plant(World, spots.Pick()!));
             }
         }
+    }
 
+    private void CheckDeath()
+    {
         if (Age > MaxAge && Rand.Chance(0.01))
         {
             World.Remove(this);

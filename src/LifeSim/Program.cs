@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading;
 
@@ -11,37 +11,24 @@ public static class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.CursorVisible = false;
 
-        const int width = 50;
-        const int height = 22;
-        var initialPlants = (int)(width * height * 0.22);
-        const int initialHerbivores = 28;
-        const int initialPredators = 10;
-
+        var world = InitializeWorld(50, 22);
+        RunSimulationLoop(world, 120);
+    }
+    private static World InitializeWorld(int width, int height)
+    {
         var world = new World(width, height);
-        world.Seed<Plant>(initialPlants);
-        world.Seed<Herbivore>(initialHerbivores);
-        world.Seed<Predator>(initialPredators);
+        world.Seed((int)(width * height * 0.22), (w, p) => new Plant(w, p));
+        world.Seed(28, (w, p) => new Herbivore(w, p));
+        world.Seed(10, (w, p) => new Predator(w, p));
+        return world;
+    }
 
+    private static void RunSimulationLoop(World world, int delayMs)
+    {
         var paused = false;
-        const int delayMs = 120;
-
         while (true)
         {
-            while (!Console.IsInputRedirected && Console.KeyAvailable)
-            {
-                var key = Console.ReadKey(true).Key;
-                if (key == ConsoleKey.Q || key == ConsoleKey.Escape)
-                {
-                    Console.ResetColor();
-                    Console.CursorVisible = true;
-                    return;
-                }
-
-                if (key == ConsoleKey.Spacebar || key == ConsoleKey.P)
-                {
-                    paused = !paused;
-                }
-            }
+            if (ProcessInput(ref paused)) return;
 
             if (!paused)
             {
@@ -52,6 +39,37 @@ public static class Program
             Thread.Sleep(delayMs);
         }
     }
+
+    private static bool ProcessInput(ref bool paused)
+    {
+        while (!Console.IsInputRedirected && Console.KeyAvailable)
+        {
+            var key = Console.ReadKey(true).Key;
+            if (key == ConsoleKey.Q || key == ConsoleKey.Escape)
+            {
+                Console.ResetColor();
+                Console.CursorVisible = true;
+                return true;
+            }
+
+            if (key == ConsoleKey.Spacebar || key == ConsoleKey.P)
+            {
+                paused = !paused;
+            }
+        }
+        return false;
+    }
+
+
+    private static (char Glyph, ConsoleColor Color) GetVisuals(Organism org) => org switch
+    {
+        Plant => ('P', ConsoleColor.Green),
+        Herbivore => ('h', ConsoleColor.Yellow),
+        Predator => ('W', ConsoleColor.Red),
+        _ => ('?', ConsoleColor.White)
+    };
+
+
 
     private static void RenderWorld(World world)
     {
@@ -71,8 +89,9 @@ public static class Program
             {
                 if (snapshot.TryGetValue(new Point2(x, y), out var organism))
                 {
-                    organism.ApplyColor();
-                    Console.Write(organism.Glyph);
+                    var visuals = GetVisuals(organism);
+                    Console.ForegroundColor = visuals.Color;
+                    Console.Write(visuals.Glyph);
                     Console.ResetColor();
                 }
                 else

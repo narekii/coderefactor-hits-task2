@@ -21,30 +21,35 @@ public abstract class Animal : Organism
 
     protected abstract int InitialEnergy { get; }
 
-    protected abstract char SelfGlyph { get; }
-
-    public override char Glyph => SelfGlyph;
-
-    public override ConsoleColor? Color => ConsoleColor.White;
-
     public int Energy { get; set; }
 
     public int MaxAge { get; set; } = 1000;
-
     public override void Tick()
     {
         base.Tick();
 
+        CheckInitialEnergy();
+        PerformAction();
+        Energy -= MoveCost;
+        TryReproduce();
+        CheckDeath();
+    }
+
+    private void CheckInitialEnergy()
+    {
         if (Age == 1 && Energy == 0)
         {
             Energy = InitialEnergy;
         }
+    }
 
+    private void PerformAction()
+    {
         var prey = FindPrey();
         if (prey != null)
         {
             StepToward(prey.Pos);
-            if (AreNeighborsOrSame(Pos, prey.Pos) && prey.IsAlive)
+            if (IsAdjacentTo(Pos, prey.Pos) && prey.IsAlive)
             {
                 World.Remove(prey);
                 Energy += BiteGain;
@@ -54,9 +59,10 @@ public abstract class Animal : Organism
         {
             Wander();
         }
+    }
 
-        Energy -= MoveCost;
-
+    private void TryReproduce()
+    {
         if (Energy >= ReproduceThreshold)
         {
             var empty = World.EmptyNeighbors8(Pos).ToList();
@@ -67,7 +73,10 @@ public abstract class Animal : Organism
                 World.Add(child);
             }
         }
+    }
 
+    private void CheckDeath()
+    {
         if (Energy <= 0 || (Age > MaxAge && Rand.Chance(0.02)))
         {
             World.Remove(this);
@@ -78,7 +87,7 @@ public abstract class Animal : Organism
 
     protected abstract Animal MakeChild(Point2 p);
 
-    protected static bool AreNeighborsOrSame(Point2 a, Point2 b) =>
+    protected static bool IsAdjacentTo(Point2 a, Point2 b) =>
         Math.Abs(a.X - b.X) <= 1 && Math.Abs(a.Y - b.Y) <= 1;
 
     protected void StepToward(Point2 target)
