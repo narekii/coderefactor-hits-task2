@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading;
 
@@ -53,6 +53,16 @@ public static class Program
         }
     }
 
+    private static (char Glyph, ConsoleColor Color) GetVisuals(Organism org) => org switch
+    {
+        Plant => ('P', ConsoleColor.Green),
+        Herbivore => ('h', ConsoleColor.Yellow),
+        Predator => ('W', ConsoleColor.Red),
+        _ => ('?', ConsoleColor.White)
+    };
+
+
+
     private static void RenderWorld(World world)
     {
         Console.SetCursorPosition(0, 0);
@@ -71,8 +81,9 @@ public static class Program
             {
                 if (snapshot.TryGetValue(new Point2(x, y), out var organism))
                 {
-                    organism.ApplyColor();
-                    Console.Write(organism.Glyph);
+                    var visuals = GetVisuals(organism);
+                    Console.ForegroundColor = visuals.Color;
+                    Console.Write(visuals.Glyph);
                     Console.ResetColor();
                 }
                 else
