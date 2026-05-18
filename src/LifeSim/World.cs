@@ -138,6 +138,11 @@ public class World
             }
         }
 
+        return GetFallbackEmptyCell();
+    }
+
+    private Point2? GetFallbackEmptyCell()
+    {
         var empties = new List<Point2>();
         for (var y = 0; y < Height; y++)
         {
