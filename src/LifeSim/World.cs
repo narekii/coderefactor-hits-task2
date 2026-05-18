@@ -112,7 +112,7 @@ public class World
         }
     }
 
-    public void Seed<T>(int count)
+    public void Seed<T>(int count, Func<World, Point2, T> createOrganism)
         where T : Organism
     {
         for (var i = 0; i < count; i++)
@@ -123,15 +123,7 @@ public class World
                 break;
             }
 
-            Organism organism = typeof(T).Name switch
-            {
-                nameof(Plant) => new Plant(this, p.Value),
-                nameof(Herbivore) => new Herbivore(this, p.Value),
-                nameof(Predator) => new Predator(this, p.Value),
-                _ => throw new NotSupportedException($"Unknown organism type: {typeof(T).Name}"),
-            };
-
-            Add(organism);
+            Add(createOrganism(this, p.Value));
         }
     }
 

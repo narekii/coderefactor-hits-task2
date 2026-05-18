@@ -18,9 +18,9 @@ public static class Program
         const int initialPredators = 10;
 
         var world = new World(width, height);
-        world.Seed<Plant>(initialPlants);
-        world.Seed<Herbivore>(initialHerbivores);
-        world.Seed<Predator>(initialPredators);
+        world.Seed(initialPlants, (w, p) => new Plant(w, p));
+        world.Seed(initialHerbivores, (w, p) => new Herbivore(w, p));
+        world.Seed(initialPredators, (w, p) => new Predator(w, p));
 
         var paused = false;
         const int delayMs = 120;
