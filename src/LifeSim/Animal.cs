@@ -24,16 +24,27 @@ public abstract class Animal : Organism
     public int Energy { get; set; }
 
     public int MaxAge { get; set; } = 1000;
-
     public override void Tick()
     {
         base.Tick();
 
+        CheckInitialEnergy();
+        PerformAction();
+        Energy -= MoveCost;
+        TryReproduce();
+        CheckDeath();
+    }
+
+    private void CheckInitialEnergy()
+    {
         if (Age == 1 && Energy == 0)
         {
             Energy = InitialEnergy;
         }
+    }
 
+    private void PerformAction()
+    {
         var prey = FindPrey();
         if (prey != null)
         {
@@ -48,9 +59,10 @@ public abstract class Animal : Organism
         {
             Wander();
         }
+    }
 
-        Energy -= MoveCost;
-
+    private void TryReproduce()
+    {
         if (Energy >= ReproduceThreshold)
         {
             var empty = World.EmptyNeighbors8(Pos).ToList();
@@ -61,7 +73,10 @@ public abstract class Animal : Organism
                 World.Add(child);
             }
         }
+    }
 
+    private void CheckDeath()
+    {
         if (Energy <= 0 || (Age > MaxAge && Rand.Chance(0.02)))
         {
             World.Remove(this);
